@@ -1,0 +1,30 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Dependencies
+vendor/
+node_modules/
+
+# Environment
+backend/.env
+backend/.env.local
+backend/.env.*.local
+
+# Logs & Cache
+backend/storage/logs/*
+backend/storage/cache/*
+!backend/storage/logs/.gitkeep
+!backend/storage/cache/.gitkeep
+
+# Docker volumes
+docker/mysql/data/
+
+# Compiled assets
+*.map
+
+# OS
+Thumbs.db
