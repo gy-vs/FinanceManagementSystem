@@ -23,7 +23,7 @@ class ReportController extends Controller
             $monthStart = $yearMonth . '-01';
             $monthEnd = date('Y-m-t', strtotime($monthStart));
 
-            $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND ?");
+            $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND CONCAT(?, ' 23:59:59')");
             $income->execute([$monthStart, $monthEnd]);
             $incomeAmount = $income->fetchColumn();
 
@@ -64,7 +64,7 @@ class ReportController extends Controller
                        SUM(f.amount) as total
                 FROM fee_records f
                 LEFT JOIN fee_types ft ON f.fee_type_id = ft.id
-                WHERE f.payment_date BETWEEN ? AND ?
+                WHERE f.payment_date BETWEEN ? AND CONCAT(?, ' 23:59:59')
                 GROUP BY ft.id, ft.name
                 ORDER BY total DESC";
         
@@ -114,7 +114,7 @@ class ReportController extends Controller
         $dateFrom = $this->input('date_from', date('Y-01-01'));
         $dateTo = $this->input('date_to', date('Y-m-d'));
 
-        $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND ?");
+        $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND CONCAT(?, ' 23:59:59')");
         $income->execute([$dateFrom, $dateTo]);
         $totalIncome = $income->fetchColumn();
 
@@ -131,7 +131,7 @@ class ReportController extends Controller
 
         $totalCost = $totalExpense + $totalSalary;
         $profit = $totalIncome - $totalCost;
-        $profitRate = $profit / $totalIncome * 100;
+        $profitRate = $totalIncome > 0 ? ($profit / $totalIncome * 100) : 0;
 
         $this->view('reports.profit', compact('totalIncome', 'totalExpense', 'totalSalary', 'totalCost', 'profit', 'profitRate', 'dateFrom', 'dateTo'));
     }
@@ -153,7 +153,7 @@ class ReportController extends Controller
             $monthStart = $yearMonth . '-01';
             $monthEnd = date('Y-m-t', strtotime($monthStart));
 
-            $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND ?");
+            $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND CONCAT(?, ' 23:59:59')");
             $income->execute([$monthStart, $monthEnd]);
             $incomeAmount = $income->fetchColumn();
 
