@@ -68,7 +68,7 @@ ob_start();
                 <span class="text-red-600 font-semibold">¥<?= number_format($totalExpense, 0) ?></span>
             </div>
             <div class="h-4 bg-red-100 rounded-full overflow-hidden">
-                <div class="h-full bg-red-500 rounded-full" style="width: <?= min($totalExpense / $totalIncome * 100, 100) ?>%"></div>
+                <div class="h-full bg-red-500 rounded-full" style="width: <?= $totalIncome > 0 ? min($totalExpense / $totalIncome * 100, 100) : 0 ?>%"></div>
             </div>
         </div>
         
@@ -79,7 +79,7 @@ ob_start();
                 <span class="text-amber-600 font-semibold">¥<?= number_format($totalSalary, 0) ?></span>
             </div>
             <div class="h-4 bg-amber-100 rounded-full overflow-hidden">
-                <div class="h-full bg-amber-500 rounded-full" style="width: <?= min($totalSalary / $totalIncome * 100, 100) ?>%"></div>
+                <div class="h-full bg-amber-500 rounded-full" style="width: <?= $totalIncome > 0 ? min($totalSalary / $totalIncome * 100, 100) : 0 ?>%"></div>
             </div>
         </div>
         
@@ -93,7 +93,7 @@ ob_start();
             </div>
             <div class="h-4 bg-blue-100 rounded-full overflow-hidden">
                 <div class="h-full <?= $profit >= 0 ? 'bg-blue-500' : 'bg-red-500' ?> rounded-full" 
-                     style="width: <?= min(abs($profit) / $totalIncome * 100, 100) ?>%"></div>
+                     style="width: <?= $totalIncome > 0 ? min(abs($profit) / $totalIncome * 100, 100) : 0 ?>%"></div>
             </div>
         </div>
     </div>
