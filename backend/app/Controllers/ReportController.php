@@ -22,9 +22,10 @@ class ReportController extends Controller
             $yearMonth = $year . '-' . str_pad($m, 2, '0', STR_PAD_LEFT);
             $monthStart = $yearMonth . '-01';
             $monthEnd = date('Y-m-t', strtotime($monthStart));
+            $monthEndDateTime = $monthEnd . ' 23:59:59';
 
             $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND ?");
-            $income->execute([$monthStart, $monthEnd]);
+            $income->execute([$monthStart, $monthEndDateTime]);
             $incomeAmount = $income->fetchColumn();
 
             $expense = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date BETWEEN ? AND ?");
@@ -58,6 +59,7 @@ class ReportController extends Controller
         
         $dateFrom = $this->input('date_from', date('Y-m-01'));
         $dateTo = $this->input('date_to', date('Y-m-d'));
+        $dateToDateTime = $dateTo . ' 23:59:59';
 
         $sql = "SELECT ft.name as type_name, 
                        COUNT(f.id) as count,
@@ -69,7 +71,7 @@ class ReportController extends Controller
                 ORDER BY total DESC";
         
         $stmt = $db->prepare($sql);
-        $stmt->execute([$dateFrom, $dateTo]);
+        $stmt->execute([$dateFrom, $dateToDateTime]);
         $incomeByType = $stmt->fetchAll();
 
         $totalIncome = array_sum(array_column($incomeByType, 'total'));
@@ -113,25 +115,26 @@ class ReportController extends Controller
         
         $dateFrom = $this->input('date_from', date('Y-01-01'));
         $dateTo = $this->input('date_to', date('Y-m-d'));
+        $dateToDateTime = $dateTo . ' 23:59:59';
 
         $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND ?");
-        $income->execute([$dateFrom, $dateTo]);
-        $totalIncome = $income->fetchColumn();
+        $income->execute([$dateFrom, $dateToDateTime]);
+        $totalIncome = (float) $income->fetchColumn();
 
         $expense = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date BETWEEN ? AND ?");
         $expense->execute([$dateFrom, $dateTo]);
-        $totalExpense = $expense->fetchColumn();
+        $totalExpense = (float) $expense->fetchColumn();
 
         $startMonth = date('Y-m', strtotime($dateFrom));
         $endMonth = date('Y-m', strtotime($dateTo));
         
         $salary = $db->prepare("SELECT COALESCE(SUM(actual_salary), 0) FROM salaries WHERE `year_month` BETWEEN ? AND ? AND status = 'paid'");
         $salary->execute([$startMonth, $endMonth]);
-        $totalSalary = $salary->fetchColumn();
+        $totalSalary = (float) $salary->fetchColumn();
 
         $totalCost = $totalExpense + $totalSalary;
         $profit = $totalIncome - $totalCost;
-        $profitRate = $profit / $totalIncome * 100;
+        $profitRate = $totalIncome > 0 ? $profit / $totalIncome * 100 : 0;
 
         $this->view('reports.profit', compact('totalIncome', 'totalExpense', 'totalSalary', 'totalCost', 'profit', 'profitRate', 'dateFrom', 'dateTo'));
     }
@@ -152,9 +155,10 @@ class ReportController extends Controller
             $yearMonth = $year . '-' . str_pad($m, 2, '0', STR_PAD_LEFT);
             $monthStart = $yearMonth . '-01';
             $monthEnd = date('Y-m-t', strtotime($monthStart));
+            $monthEndDateTime = $monthEnd . ' 23:59:59';
 
             $income = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fee_records WHERE payment_date BETWEEN ? AND ?");
-            $income->execute([$monthStart, $monthEnd]);
+            $income->execute([$monthStart, $monthEndDateTime]);
             $incomeAmount = $income->fetchColumn();
 
             $expense = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date BETWEEN ? AND ?");
