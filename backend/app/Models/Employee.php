@@ -14,16 +14,14 @@ class Employee extends Model
 
     public function getTeachingHours(int $employeeId, string $yearMonth): float
     {
-        $sql = "SELECT hours 
+        $sql = "SELECT COALESCE(SUM(hours), 0) as total_hours 
                 FROM schedules 
                 WHERE employee_id = ? 
                 AND DATE_FORMAT(schedule_date, '%Y-%m') = ?
-                AND status = 'completed'
-                ORDER BY schedule_date DESC, id DESC
-                LIMIT 1";
+                AND status = 'completed'";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$employeeId, $yearMonth]);
         $row = $stmt->fetch();
-        return $row ? (float) $row['hours'] : 0.0;
+        return (float) $row['total_hours'];
     }
 }
